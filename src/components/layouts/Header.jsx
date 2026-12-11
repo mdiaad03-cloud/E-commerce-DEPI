@@ -1,15 +1,22 @@
+import { Link, useNavigate, useSearchParams } from "react-router";
+import useCart from "../../hooks/useCart";
+
 function Header() {
+  // L1 => Data
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const { totalQuantity } = useCart();
   const categories = [
-    { id: 1, name: "Woman", active: true },
-    { id: 2, name: "Male", active: false },
-    { id: 3, name: "Mother-Child", active: false },
-    { id: 4, name: "Home & Furniture", active: false },
-    { id: 5, name: "Super market", active: false },
-    { id: 6, name: "Cosmetics", active: false },
-    { id: 7, name: "Shoe & Bag", active: false },
-    { id: 8, name: "Electronic", active: false },
-    { id: 9, name: "Sport & Outdoor", active: false },
-    { id: 10, name: "Best seller", active: false },
+    { id: 1, name: "Woman", slug: "womens-dresses" },
+    { id: 2, name: "Male", slug: "mens-shirts" },
+    { id: 3, name: "Mother-Child", to: "/#products" },
+    { id: 4, name: "Home & Furniture", slug: "home-decoration" },
+    { id: 5, name: "Super market", slug: "groceries" },
+    { id: 6, name: "Cosmetics", slug: "beauty" },
+    { id: 7, name: "Shoe & Bag", slug: "mens-shoes" },
+    { id: 8, name: "Electronic", slug: "smartphones" },
+    { id: 9, name: "Sport & Outdoor", slug: "sports-accessories" },
+    { id: 10, name: "Best seller", to: "/#trending" },
   ];
   const navLinks = [
     { id: 1, title: "About us", href: "#" },
@@ -17,31 +24,54 @@ function Header() {
     { id: 3, title: "Contact us", href: "#" },
     { id: 4, title: "Help & support", href: "#" },
   ];
+
+  // L3 => Logic
+  const category = searchParams.get("category") ?? "";
+  const handleSearch = (event) => {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const params = new URLSearchParams();
+    const query = formData.get("q").trim();
+    if (query) {
+      params.set("q", query);
+    }
+    if (formData.get("category")) {
+      params.set("category", formData.get("category"));
+    }
+    navigate(`/?${params}#products`);
+  };
+
+  // L4 => View
   return (
     <header className="w-full bg-white font-sans">
       <div className="border-b border-gray-100 py-3.5">
-        <div className="max-w-page mx-auto px-4 flex items-center justify-between gap-6">
-          <div className="flex items-center gap-2">
+        <div className="max-w-page mx-auto px-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 sm:gap-6">
+          <Link to="/" className="flex items-center gap-2">
             <svg className="w-7 h-7 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
             </svg>
             <span className="text-2xl font-bold tracking-tight text-gray-800">Luminae</span>
-          </div>
-          <div className="flex-1 max-w-lg flex items-center border border-gray-200 rounded-md px-3 py-1.5 bg-white shadow-2xs">
-            <input type="text" placeholder="Search Product" className="flex-1 bg-transparent text-xs text-gray-700 outline-none placeholder-gray-400" />
+          </Link>
+          <form
+            key={searchParams.toString()}
+            role="search"
+            onSubmit={handleSearch}
+            className="order-last sm:order-none basis-full sm:basis-0 min-w-0 flex-1 sm:max-w-lg flex items-center border border-gray-200 rounded-md px-3 py-1.5 bg-white shadow-2xs"
+          >
+            <input type="search" name="q" aria-label="Search products" defaultValue={searchParams.get("q") ?? ""} placeholder="Search Product" className="min-w-0 flex-1 bg-transparent text-xs text-gray-700 outline-none placeholder-gray-400" />
             <div className="h-4 w-px bg-gray-200 mx-2" />
-            <select className="bg-transparent text-xs text-gray-600 outline-none cursor-pointer pr-1">
-              <option>All categories</option>
-              <option>Clothing</option>
-              <option>Electronics</option>
-              <option>Accessories</option>
+            <select name="category" aria-label="Category" defaultValue={category} className="max-w-32 bg-transparent text-xs text-gray-600 outline-none cursor-pointer pr-1">
+              <option value="">All categories</option>
+              {categories.filter((cat) => cat.slug).map((cat) => (
+                <option key={cat.id} value={cat.slug}>{cat.name}</option>
+              ))}
             </select>
-            <button type="button" className="text-gray-500 hover:text-black pl-2 cursor-pointer" aria-label="Search">
+            <button type="submit" className="text-gray-500 hover:text-black pl-2 cursor-pointer" aria-label="Search">
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
             </button>
-          </div>
+          </form>
           <nav className="hidden lg:flex items-center gap-5 text-xs text-gray-600 font-medium">
             {navLinks.map((link) => (
               <a key={link.id} href={link.href} className="hover:text-black transition-colors">{link.title}</a>
@@ -69,13 +99,13 @@ function Header() {
       <div className="bg-gray-800 text-white py-2 text-xs">
         <div className="max-w-page mx-auto px-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-5">
-            <button type="button" className="flex items-center gap-1.5 font-bold hover:text-gray-300 cursor-pointer">
+            <Link to="/#products" className="flex items-center gap-1.5 font-bold hover:text-gray-300 cursor-pointer">
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
               </svg>
               <span>Categories</span>
-            </button>
-            <div className="flex items-center gap-3 text-gray-300 text-[11px]">
+            </Link>
+            <div className="hidden sm:flex items-center gap-3 text-gray-300 text-[11px]">
               <span className="cursor-pointer hover:text-white">USD ▾</span>
               <span className="cursor-pointer hover:text-white">English ▾</span>
             </div>
@@ -85,32 +115,32 @@ function Header() {
             <span className="text-gray-400">We understand the importance of quality products at affordable prices.</span>
           </div>
           <div className="flex items-center gap-5 text-[11px]">
-            <a href="#" className="flex items-center gap-1.5 hover:text-gray-300 cursor-pointer">
+            <Link to="/login" className="flex items-center gap-1.5 hover:text-gray-300 cursor-pointer">
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
               <span>Sign in</span>
-            </a>
-            <a href="#" className="flex items-center gap-1.5 hover:text-gray-300 cursor-pointer">
+            </Link>
+            <a href="#" className="hidden sm:flex items-center gap-1.5 hover:text-gray-300 cursor-pointer">
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
               </svg>
               <span>Favorites</span>
             </a>
-            <a href="#" className="flex items-center gap-1.5 hover:text-gray-300 cursor-pointer">
+            <Link to="/cart" aria-label={`Cart, ${totalQuantity} items`} className="flex items-center gap-1.5 hover:text-gray-300 cursor-pointer">
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
               </svg>
-              <span>Card</span>
-              <span className="bg-emerald-500 text-white rounded-full px-1.5 py-0.2 text-[10px] font-bold">2</span>
-            </a>
+              <span>Cart</span>
+              <span className="bg-red-off text-white rounded-full px-1.5 py-0.2 text-[10px] font-bold">{totalQuantity}</span>
+            </Link>
           </div>
         </div>
       </div>
       <nav className="border-b border-gray-100 py-3">
         <div className="max-w-page mx-auto px-4 flex items-center justify-between gap-6 overflow-x-auto">
           {categories.map((cat) => (
-            <a key={cat.id} href="#" className={`text-xs whitespace-nowrap transition-colors pb-0.5 ${cat.active ? "text-[#ff9900] font-bold border-b-2 border-[#ff9900]" : "text-gray-600 hover:text-black font-medium"}`}>{cat.name}</a>
+            <Link key={cat.id} to={cat.slug ? `/?category=${cat.slug}#products` : cat.to} className={`text-xs whitespace-nowrap transition-colors pb-0.5 ${cat.slug && cat.slug === category ? "text-[#ff9900] font-bold border-b-2 border-[#ff9900]" : "text-gray-600 hover:text-black font-medium"}`}>{cat.name}</Link>
           ))}
         </div>
       </nav>

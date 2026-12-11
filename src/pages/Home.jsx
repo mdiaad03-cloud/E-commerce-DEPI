@@ -1,13 +1,18 @@
-import Header from "../components/layouts/Header";
 import FlashSales from "../components/home/FlashSales";
+import Hero from "../components/home/Hero";
+import ProductsSection from "../components/home/ProductsSection";
+import Trending from "../components/home/Trending";
+
 function Home() {
+  // L4 => View
   return (
-    <>
-      <Header />
-      <div className="py-8">
-        <FlashSales />
-      </div>
-    </>
+    <div className="flex flex-col gap-14 py-8">
+      <Hero />
+      <FlashSales />
+      <Trending />
+      <ProductsSection />
+    </div>
   );
 }
+
 export default Home;
